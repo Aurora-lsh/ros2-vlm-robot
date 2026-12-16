@@ -435,10 +435,11 @@ def main() -> None:
 
     # 2. Nav2 控制器留在主线程（避免 BasicNavigator 内部 spin 冲突）
     navigator = BasicNavigator()
-    print(
-        "⏳ 正在等待 Nav2 就绪（如果卡住，请先在 RViz2 点一下 2D Pose Estimate 完成初始定位）..."
-    )
-    navigator.waitUntilNav2Active()
+    print("⏳ 正在等待 Nav2 导航服务就绪...")
+    # 直接轮询 navigate_to_pose Action Server，避免 Humble 下 waitUntilNav2Active()
+    # 因 FastDDS 丢一次 /amcl/get_state 响应而永久卡死
+    while rclpy.ok() and not navigator.nav_to_pose_client.wait_for_server(timeout_sec=2.0):
+        print("⏳ 仍在等待 /navigate_to_pose 服务上线（请确认 Nav2 已启动）...")
     print("✅ Nav2 已就绪！你可以开始用自然语言指挥小车了（输入 exit 退出）。\n")
 
     agent = VLMRobotAgent(sensor_node, navigator, locations)
