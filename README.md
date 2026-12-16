@@ -96,13 +96,14 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-### 3. 配置云端多模态 API
+### 3. 配置云端多模态 API（默认已适配智谱 GLM-5.3-Flash / FlashX）
 
-复制环境变量模板并填入你的 API Key：
+复制环境变量模板并填入你的智谱 API Key：
 
 ```bash
 cp .env.example .env
-# 编辑 .env，填入 OPENAI_BASE_URL / OPENAI_API_KEY / VLM_MODEL
+# 编辑 .env，将 OPENAI_API_KEY 替换为你的智谱 BigModel API Key
+# 默认使用 https://open.bigmodel.cn/api/paas/v4/ 与 glm-5.3-flash（也可切换为 glm-5.3-flashx）
 ```
 
 ## 快速运行（3 个终端）

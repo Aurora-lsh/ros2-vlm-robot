@@ -170,10 +170,11 @@ class VLMRobotAgent:
 
         api_key = os.environ.get("OPENAI_API_KEY", "").strip()
         base_url = os.environ.get(
-            "OPENAI_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"
+            "OPENAI_BASE_URL", "https://open.bigmodel.cn/api/paas/v4/"
         ).strip()
-        self.vlm_model = os.environ.get("VLM_MODEL", "qwen-vl-max").strip()
+        self.vlm_model = os.environ.get("VLM_MODEL", "glm-5.3-flash").strip()
         self.llm_model = os.environ.get("LLM_MODEL", self.vlm_model).strip()
+        self.reasoning_effort = os.environ.get("REASONING_EFFORT", "").strip()
 
         if not api_key:
             raise RuntimeError(
@@ -181,6 +182,10 @@ class VLMRobotAgent:
             )
 
         self.client = OpenAI(api_key=api_key, base_url=base_url)
+        print(
+            f"🧠 已连接模型 | planner={self.llm_model} | vision={self.vlm_model}"
+            + (f" | reasoning_effort={self.reasoning_effort}" if self.reasoning_effort else "")
+        )
         loc_names = list(self.locations.keys())
 
         self.messages = [
@@ -295,9 +300,9 @@ class VLMRobotAgent:
         if not img_b64:
             return "无法获取摄像头画面（请检查摄像头话题是否正常发布）。"
 
-        resp = self.client.chat.completions.create(
-            model=self.vlm_model,
-            messages=[
+        req_kwargs = {
+            "model": self.vlm_model,
+            "messages": [
                 {
                     "role": "user",
                     "content": [
@@ -312,8 +317,15 @@ class VLMRobotAgent:
                     ],
                 }
             ],
-        )
-        answer = resp.choices[0].message.content or "未获取到描述。"
+        }
+        if self.reasoning_effort:
+            req_kwargs["reasoning_effort"] = self.reasoning_effort
+
+        try:
+            resp = self.client.chat.completions.create(**req_kwargs)
+            answer = resp.choices[0].message.content or "未获取到描述。"
+        except Exception as e:
+            answer = f"视觉模型调用失败：{e}"
         print(f"🖼️ [视觉结果] {answer}")
         return answer
 
@@ -338,13 +350,27 @@ class VLMRobotAgent:
     def chat(self, user_text: str) -> None:
         self.messages.append({"role": "user", "content": user_text})
         for _ in range(8):
-            resp = self.client.chat.completions.create(
-                model=self.llm_model,
-                messages=self.messages,
-                tools=self.tools,
-            )
+            req_kwargs = {
+                "model": self.llm_model,
+                "messages": self.messages,
+                "tools": self.tools,
+            }
+            if self.reasoning_effort:
+                req_kwargs["reasoning_effort"] = self.reasoning_effort
+
+            try:
+                resp = self.client.chat.completions.create(**req_kwargs)
+            except Exception as e:
+                print(f"\n❌ 模型调用失败：{e}\n")
+                return
+
             msg = resp.choices[0].message
-            self.messages.append(msg.model_dump(exclude_none=True))
+            assistant_entry = msg.model_dump(exclude_none=True)
+            # GLM-5 系列在多轮 tool_calls 中需要保留 reasoning_content 以维持思考连贯性
+            reasoning_content = getattr(msg, "reasoning_content", None)
+            if reasoning_content:
+                assistant_entry["reasoning_content"] = reasoning_content
+            self.messages.append(assistant_entry)
 
             if not msg.tool_calls:
                 print(f"\n🤖 机器人回复：{msg.content}\n")
