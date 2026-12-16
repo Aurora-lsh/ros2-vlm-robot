@@ -16,6 +16,7 @@ from openai import OpenAI
 import rclpy
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Image
 import yaml
 
@@ -97,7 +98,14 @@ class SensorAndMotionNode(Node):
         self._latest_pose: Optional[Tuple[float, float, float]] = None
 
         self.create_subscription(Image, camera_topic, self._img_cb, 10)
-        self.create_subscription(PoseWithCovarianceStamped, pose_topic, self._pose_cb, 10)
+        amcl_qos = QoSProfile(
+            depth=1,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+            reliability=ReliabilityPolicy.RELIABLE,
+        )
+        self.create_subscription(
+            PoseWithCovarianceStamped, pose_topic, self._pose_cb, amcl_qos
+        )
         self.cmd_pub = self.create_publisher(Twist, cmd_vel_topic, 10)
 
         self.get_logger().info(
@@ -274,7 +282,9 @@ class VLMRobotAgent:
         x, y, yaw = self.locations[location]
         goal = PoseStamped()
         goal.header.frame_id = "map"
-        goal.header.stamp = self.nav.get_clock().now().to_msg()
+        # 零时间戳表示使用最新 TF，同时兼容仿真时间 (use_sim_time) 与真实小车
+        goal.header.stamp.sec = 0
+        goal.header.stamp.nanosec = 0
         goal.pose.position.x = float(x)
         goal.pose.position.y = float(y)
         goal.pose.orientation.z = math.sin(yaw / 2.0)

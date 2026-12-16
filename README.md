@@ -112,11 +112,13 @@ cp .env.example .env
    ```bash
    ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
    ```
-2. **终端 2：启动 Nav2 导航与 RViz2**
+2. **终端 2：启动 Nav2 导航与 RViz2（推荐加 VM 优化参数，自动定位且防心跳超时重启）**
    ```bash
-   ros2 launch turtlebot3_navigation2 navigation2.launch.py use_sim_time:=True
+   ros2 launch turtlebot3_navigation2 navigation2.launch.py \
+     use_sim_time:=True \
+     params_file:=$HOME/ros2-vlm-robot/src/vlm_robot_agent/config/nav2_vm_params.yaml
    ```
-   > 在 RViz2 中先点击顶部 `2D Pose Estimate` 初始化小车位姿，使激光雷达扫描线与地图对齐。
+   > 该参数文件已自动配置 `turtlebot3_world` 初始位姿 `(-2.0, -0.5)`，无需手动点 `2D Pose Estimate`。
 3. **终端 3：启动 VLM Agent 节点**
    ```bash
    cd /path/to/ros2-vlm-robot
