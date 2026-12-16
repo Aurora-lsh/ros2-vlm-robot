@@ -5,6 +5,7 @@
 
 amcl:
   ros__parameters:
+    use_sim_time: True
     alpha1: 0.2
     alpha2: 0.2
     alpha3: 0.2
@@ -54,14 +55,17 @@ amcl:
 
 lifecycle_manager_localization:
   ros__parameters:
+    use_sim_time: True
     bond_timeout: 0.0
 
 lifecycle_manager_navigation:
   ros__parameters:
+    use_sim_time: True
     bond_timeout: 0.0
 
 bt_navigator:
   ros__parameters:
+    use_sim_time: True
     global_frame: map
     robot_base_frame: base_link
     odom_topic: /odom
@@ -71,6 +75,7 @@ bt_navigator:
 
 controller_server:
   ros__parameters:
+    use_sim_time: True
     controller_frequency: 5.0
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.001
@@ -131,6 +136,7 @@ controller_server:
 local_costmap:
   local_costmap:
     ros__parameters:
+      use_sim_time: True
       update_frequency: 3.0
       publish_frequency: 1.0
       global_frame: odom
@@ -165,6 +171,7 @@ local_costmap:
 global_costmap:
   global_costmap:
     ros__parameters:
+      use_sim_time: True
       update_frequency: 1.0
       publish_frequency: 1.0
       global_frame: map
@@ -200,10 +207,12 @@ global_costmap:
 
 map_server:
   ros__parameters:
+    use_sim_time: True
     yaml_filename: "map.yaml"
 
 map_saver:
   ros__parameters:
+    use_sim_time: True
     save_map_timeout: 5.0
     free_thresh_default: 0.25
     occupied_thresh_default: 0.65
@@ -211,6 +220,7 @@ map_saver:
 
 planner_server:
   ros__parameters:
+    use_sim_time: True
     expected_planner_frequency: 5.0
     planner_plugins: ["GridBased"]
     GridBased:
@@ -221,6 +231,7 @@ planner_server:
 
 behavior_server:
   ros__parameters:
+    use_sim_time: True
     local_costmap_topic: local_costmap/costmap_raw
     local_footprint_topic: local_costmap/published_footprint
     global_costmap_topic: global_costmap/costmap_raw
@@ -249,6 +260,7 @@ behavior_server:
 
 waypoint_follower:
   ros__parameters:
+    use_sim_time: True
     loop_rate: 10
     stop_on_failure: false
     waypoint_task_executor_plugin: "wait_at_waypoint"
@@ -259,6 +271,7 @@ waypoint_follower:
 
 velocity_smoother:
   ros__parameters:
+    use_sim_time: True
     smoothing_frequency: 10.0
     scale_velocities: false
     feedback: "OPEN_LOOP"
