@@ -1,0 +1,26 @@
+# 语义地点坐标表：每个地点包含 [x, y, yaw(弧度)]
+# 当前默认坐标适配 turtlebot3_world。
+# 切换到 turtlebot3_house 或实体家里地图时，只需修改本文件，无需改代码！
+#
+# 获取坐标方法：
+#   1. 在 RViz2 顶部点击 "Publish Point"
+#   2. 终端运行 `ros2 topic echo /clicked_point`
+#   3. 在地图目标位置点击即可读取 (x, y)
+
+locations:
+  起点:
+    x: -1.8
+    y: -0.5
+    yaw: 0.0
+  A区:
+    x: 0.5
+    y: 0.5
+    yaw: 0.0
+  B区:
+    x: -0.5
+    y: 1.5
+    yaw: 1.57
+  C区:
+    x: 1.5
+    y: -0.5
+    yaw: 3.14
