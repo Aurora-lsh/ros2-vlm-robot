@@ -93,7 +93,7 @@ class SensorAndMotionNode(Node):
 
         self.bridge = CvBridge()
         self._lock = threading.Lock()
-        self._latest_bgr = None
+        self._latest_img_msg: Optional[Image] = None
         self._latest_pose: Optional[Tuple[float, float, float]] = None
 
         self.create_subscription(Image, camera_topic, self._img_cb, 10)
@@ -105,12 +105,9 @@ class SensorAndMotionNode(Node):
         )
 
     def _img_cb(self, msg: Image) -> None:
-        try:
-            bgr = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
-            with self._lock:
-                self._latest_bgr = bgr
-        except Exception as e:
-            self.get_logger().error(f"图像转换失败: {e}")
+        # 仅保存最新帧引用，按需调用时再解码，避免高频 1080p 图像占满 CPU
+        with self._lock:
+            self._latest_img_msg = msg
 
     def _pose_cb(self, msg: PoseWithCovarianceStamped) -> None:
         p = msg.pose.pose.position
@@ -124,9 +121,15 @@ class SensorAndMotionNode(Node):
 
     def get_image_base64(self) -> Optional[str]:
         with self._lock:
-            if self._latest_bgr is None:
-                return None
-            img = self._latest_bgr.copy()
+            msg = self._latest_img_msg
+        if msg is None:
+            return None
+
+        try:
+            img = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
+        except Exception as e:
+            self.get_logger().error(f"图像转换失败: {e}")
+            return None
 
         h, w = img.shape[:2]
         if w > 640:
