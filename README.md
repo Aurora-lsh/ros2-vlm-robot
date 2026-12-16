@@ -1,4 +1,27 @@
-# ROS 2 + VLM Embodied Mobile Robot (`ros2-vlm-robot`)
+<div align="center">
+
+# ROS 2 + VLM Embodied Mobile Robot
+
+**基于 ROS 2 Humble 与云端多模态大模型（VLM）的具身移动机器人**
+
+*自然语言理解 → 工具调度 → Nav2 自主导航 → 实时视觉问答闭环（支持 Sim2Real）*
+
+<p>
+  <a href="#目录结构">目录结构</a> &nbsp;·&nbsp;
+  <a href="#环境要求ubuntu-2204-vm">环境要求</a> &nbsp;·&nbsp;
+  <a href="#快速运行3-个终端">快速运行</a> &nbsp;·&nbsp;
+  <a href="#后续扩展--sim2real-路线">Sim2Real 路线</a>
+</p>
+
+<img src="./assets/ros2-vlm-poster.jpg" alt="ROS 2 + VLM Embodied Mobile Robot Showcase" width="100%" />
+
+| 机器人框架 | 仿真平台 | 自主导航 | 多模态智能体 |
+| :---: | :---: | :---: | :---: |
+| **`ROS 2 Humble`** | **`Gazebo · TurtleBot3`** | **`Nav2`** | **`VLM + Tool Calling`** |
+
+</div>
+
+---
 
 基于 **ROS 2 Humble** 与 **云端多模态大模型（VLM）** 的具身移动机器人项目。
 先在 Gazebo（TurtleBot3 Waffle）仿真环境中跑通 **“自然语言理解 → 工具调度 → Nav2 自主导航 → 实时视觉问答”** 闭环，并保持标准 ROS 2 接口设计，方便后续平滑迁移到实体小车（Sim2Real）。
