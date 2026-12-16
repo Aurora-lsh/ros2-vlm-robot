@@ -362,7 +362,7 @@ class VLMRobotAgent:
     # ---------- Agent 主循环 ----------
     def chat(self, user_text: str) -> None:
         self.messages.append({"role": "user", "content": user_text})
-        for _ in range(8):
+        for _ in range(16):
             req_kwargs = {
                 "model": self.llm_model,
                 "messages": self.messages,
@@ -402,7 +402,21 @@ class VLMRobotAgent:
                         "content": str(result),
                     }
                 )
-        print("\n🤖 已达到单轮最大工具调用步数上限。\n")
+
+        # 达到最大步数后强制让模型做一次总结汇报，而不是直接截断
+        try:
+            self.messages.append(
+                {
+                    "role": "user",
+                    "content": "请停止调用工具，直接总结你刚才完成的操作和看到的所有内容。",
+                }
+            )
+            resp = self.client.chat.completions.create(
+                model=self.llm_model, messages=self.messages
+            )
+            print(f"\n🤖 机器人回复：{resp.choices[0].message.content}\n")
+        except Exception as e:
+            print(f"\n🤖 已达到单轮最大工具调用步数上限（总结失败：{e}）。\n")
 
 
 def main() -> None:
